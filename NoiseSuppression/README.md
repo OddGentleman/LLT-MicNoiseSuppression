@@ -211,7 +211,7 @@ If your voice sounds over-processed or "underwater", turn off Windows Voice Clar
 | "Could not connect to the AISpeech service" | Check that `AISpeechService` is running (`services.msc`). |
 | Mode doesn't stick | Vantage may be resetting it. See [Limits](#limits-and-assumptions). |
 
-The plugin writes its log to `%LOCALAPPDATA%\LenovoLegionToolkit\log\plugin_NoiseSuppression.log`. LLT always writes this file; no debug option is needed.
+The plugin writes its log to `%LOCALAPPDATA%\LenovoLegionToolkit\log\plugin_LenovoLegionToolkit.Plugin.NoiseSuppression.NoiseSuppressionProvider.log`. LLT always writes this file; no debug option is needed.
 
 ## Building from source
 
