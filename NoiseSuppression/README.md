@@ -77,6 +77,32 @@ The values are what the AISpeech service stores, and they are the same in Vantag
 | 10 | Far-Field Mode | Far field | Picks up voices up to 4 m away without volume drop. | Only if the microphone is already in this mode (see [Limits](#limits-and-assumptions)) |
 | 0 | Off Mode | Off | No voice effects. Captures the original 360° sound. | Always |
 
+### How the modes differ
+
+- **The AI part is shared.** Every mode except Off runs the same neural-network noise removal, on the CPU. It separates speech from steady and sudden noise: fans, typing, traffic, hum, clicks.
+- **Direction comes from the microphone array.** The laptop has several microphones. From the tiny delays between them, the driver works out where a sound came from (beamforming), and each mode uses that differently:
+  - **Standard** listens all around and keeps every voice.
+  - **Voice Focus** narrows pickup to a cone in front of the screen, so voices to the sides and behind are treated like noise.
+  - **Spatial** keeps every voice *and* the sense of direction and room, instead of flattening it into one clean voice. It filters less aggressively.
+  - **Far-Field** boosts distant speech so someone across the room isn't quieter. It needs suitable microphone hardware.
+- **VoiceID adds a voiceprint check.** On top of noise removal, it keeps only speech that matches an enrolled voice and drops other people, even when they're in front of the laptop. It is the most aggressive mode, and it may clip your own voice if you sound unusual (a cold, whispering, shouting).
+- **Off is a true bypass** of AISpeech. Windows' own Voice Clarity, if on, still runs (see [below](#how-lenovos-noise-suppression-works)).
+
+### Which mode to pick
+
+| Situation | Mode |
+|---|---|
+| Everyday calls, alone or with people around the laptop | **Standard** |
+| Noisy room where other people talk nearby (office, café, family) | **Voice Focus** |
+| Someone talks right next to you and Voice Focus still picks them up | **VoiceID** |
+| Streaming, recording, content where natural room sound matters | **Spatial** |
+| You talk from across the room | **Far-Field** (if your laptop has it) |
+| Another app does its own processing (OBS filters, DAW), or troubleshooting | **Off** |
+
+If your voice sounds over-processed or "underwater", turn off Windows Voice Clarity first (Settings → System → Sound → your microphone → Audio enhancements), since it stacks on top of every mode.
+
+### Other options
+
 **Voice ID.**
 
 - **Record** opens a panel with a sentence to read aloud for 20 seconds, like Vantage does.
@@ -86,7 +112,15 @@ The values are what the AISpeech service stores, and they are the same in Vantag
 
 **Speaker noise cancelling** (Vantage: "Speaker noise cancelling", the service calls it *downlink*). The AISpeech service filters what plays through your speakers so that only voices come through. Lenovo recommends it for calls with heavy background noise and advises against using it for music or videos.
 
+**Restore mode on startup** (plugin page only, on by default). Each time LLT starts, the plugin reads the microphone's current mode. If it differs from the mode you last chose in the plugin, it sets yours back. Turn this off if you want Vantage or another tool to own the setting; the plugin then changes the mode only when you pick one.
+
+**First run.** If you have never chosen a mode in the plugin, it switches the microphone to Standard Mode once and remembers that. If the microphone is already in Standard Mode, nothing changes.
+
+**Engine card** (plugin page only). Shows the microphone the plugin controls and which copy of Lenovo's library it loaded, to help troubleshooting.
+
 **Mode is applied to every active AISpeech microphone**, like Vantage does. The state shown comes from the main (active) microphone array.
+
+**Options that can't be used are hidden or greyed out.** Spatial and Voice ID appear only if the driver reports support. VoiceID mode is greyed out until a voice is enrolled. Speaker noise cancelling appears only if the driver supports it. While a voice recording runs, the mode list is locked.
 
 ## How Lenovo's noise suppression works
 
@@ -127,6 +161,7 @@ The values are what the AISpeech service stores, and they are the same in Vantag
 | `NoiseSuppressionControl.cs` | The cards UI, used both on the dashboard and on the page. |
 | `NoiseSuppressionPage.cs` | The navigation page. |
 | `NoiseSuppressionProvider.cs` | The plugin entry point. Registers the page and, where supported, the dashboard section. |
+| `NavigationIconPatcher.cs` | Gives the menu item a microphone icon. LLT's plugin API offers only a gauge icon, and an item without one shows as a blank button when selected, so the plugin sets the icon on the menu item after LLT creates it. Best effort: if a future LLT builds its menu differently, the icon stays blank and nothing else is affected. |
 | `Installer/` | PowerShell installer and uninstaller, `.cmd` wrappers, and an Inno Setup script. |
 
 **AISpeech SDK functions used:**
