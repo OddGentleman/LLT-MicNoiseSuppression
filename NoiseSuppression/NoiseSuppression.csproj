@@ -74,4 +74,10 @@
     <Exec Command="dotnet run --project &quot;..\AssemblyVersionPatcher\AssemblyVersionPatcher.csproj&quot; -c $(Configuration) -p:UseAppHost=false -- &quot;$(TargetPath)&quot; LenovoLegionToolkit.Lib" />
   </Target>
 
+  <!-- Publish copies the DLL from obj\, which the build-time patch above doesn't touch. Patch the published copy too,
+       so the released DLL accepts any LenovoLegionToolkit.Lib version (including local LLT builds versioned 0.0.x). -->
+  <Target Name="PatchPublishedAssemblyVersion" AfterTargets="Publish">
+    <Exec Command="dotnet run --project &quot;..\AssemblyVersionPatcher\AssemblyVersionPatcher.csproj&quot; -c $(Configuration) -p:UseAppHost=false -- &quot;$(PublishDir)$(TargetFileName)&quot; LenovoLegionToolkit.Lib" />
+  </Target>
+
 </Project>
