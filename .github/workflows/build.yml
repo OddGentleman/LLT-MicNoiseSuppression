@@ -1,0 +1,55 @@
+name: Build
+
+env:
+  LLT_SOURCE: ${{ github.workspace }}\core-app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'assets/**'
+  pull_request:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'assets/**'
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v5
+
+    - name: Checkout Lenovo Legion Toolkit core (dev)
+      uses: actions/checkout@v5
+      with:
+        repository: 'LenovoLegionToolkit-Team/LenovoLegionToolkit'
+        path: 'core-app'
+        ref: 'dev'
+        sparse-checkout: |
+          LenovoLegionToolkit.Lib
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 9.0.x
+
+    - name: Build
+      run: dotnet build LLT-MicNoiseSuppression.slnx -c Release
+
+    - name: Publish
+      run: dotnet publish NoiseSuppression\NoiseSuppression.csproj -c Release -o build_out
+
+    - name: Upload DLL
+      uses: actions/upload-artifact@v4
+      with:
+        name: NoiseSuppression
+        path: build_out/NoiseSuppression.dll

@@ -1,0 +1,74 @@
+name: Release
+
+# Push a tag such as v1.0.1 to build and publish a release:
+#   git tag v1.0.1 && git push origin v1.0.1
+# The tag (without the "v") becomes the plugin version.
+
+env:
+  LLT_SOURCE: ${{ github.workspace }}\core-app
+
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-2022
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v5
+
+    - name: Checkout Lenovo Legion Toolkit core (dev)
+      uses: actions/checkout@v5
+      with:
+        repository: 'LenovoLegionToolkit-Team/LenovoLegionToolkit'
+        path: 'core-app'
+        ref: 'dev'
+        sparse-checkout: |
+          LenovoLegionToolkit.Lib
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 9.0.x
+
+    - name: Resolve version
+      id: version
+      shell: pwsh
+      run: |
+        $version = "${{ github.ref_name }}".TrimStart('v')
+        "version=$version" >> $env:GITHUB_OUTPUT
+
+    - name: Publish
+      run: dotnet publish NoiseSuppression\NoiseSuppression.csproj -c Release -o build_out -p:Version=${{ steps.version.outputs.version }}
+
+    - name: Package
+      shell: pwsh
+      run: |
+        # Plugin only: the single DLL, as LLT plugin releases are packaged.
+        Compress-Archive -Path build_out\NoiseSuppression.dll -DestinationPath NoiseSuppression.zip
+
+        # Same DLL with the install/uninstall scripts.
+        $stage = "installer_stage"
+        New-Item -ItemType Directory -Force $stage | Out-Null
+        Copy-Item build_out\NoiseSuppression.dll, Installer\Install-NoiseSuppression.ps1, Installer\Install.cmd, Installer\Uninstall.cmd, README.md $stage
+        Compress-Archive -Path "$stage\*" -DestinationPath "NoiseSuppression-$("${{ steps.version.outputs.version }}")-with-installer.zip"
+
+    - name: Create release
+      uses: softprops/action-gh-release@v2
+      with:
+        name: Noise Suppression ${{ steps.version.outputs.version }}
+        generate_release_notes: true
+        body: |
+          **Install:** close Lenovo Legion Toolkit, put `NoiseSuppression.dll` from `NoiseSuppression.zip` in
+          `%LOCALAPPDATA%\LenovoLegionToolkit\Plugins\NoiseSuppression\`, then start LLT.
+          Or extract the `-with-installer` zip and run `Install.cmd`.
+
+          Requires a Lenovo laptop with the AISpeech audio driver and Lenovo Vantage's noise cancelling add-in installed once. See the [README](https://github.com/${{ github.repository }}#readme).
+        files: |
+          NoiseSuppression.zip
+          NoiseSuppression-*-with-installer.zip

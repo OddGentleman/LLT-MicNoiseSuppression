@@ -1,4 +1,8 @@
-# Noise Suppression plugin for Lenovo Legion Toolkit
+# Mic Noise Suppression for Lenovo Legion Toolkit
+
+A plugin for [Lenovo Legion Toolkit](https://github.com/LenovoLegionToolkit-Team/LenovoLegionToolkit) that adds Lenovo Vantage's AI microphone noise suppression controls.
+
+[![Build](https://github.com/OddGentleman/LLT-MicNoiseSuppression/actions/workflows/build.yml/badge.svg)](https://github.com/OddGentleman/LLT-MicNoiseSuppression/actions/workflows/build.yml) [![Latest release](https://img.shields.io/github/v/release/OddGentleman/LLT-MicNoiseSuppression)](https://github.com/OddGentleman/LLT-MicNoiseSuppression/releases/latest)
 
 ## TL;DR
 
@@ -7,7 +11,7 @@
 - **Default:** Standard Mode (multiple voices, 360° pickup with noise removal).
 - **How:** it doesn't add its own filter. It controls the AISpeech engine that Lenovo's audio driver already runs on the built-in microphone, through the same Lenovo library Vantage uses.
 - **Needs:** a Lenovo laptop with the AISpeech audio driver (`AISpeechService`) and Lenovo Vantage's noise cancelling add-in installed once (for `AispeechSDK.dll`, which the plugin doesn't redistribute). On other laptops the page says it's unavailable.
-- **Install:** copy `NoiseSuppression.dll` to `%LOCALAPPDATA%\LenovoLegionToolkit\Plugins\NoiseSuppression\` with LLT closed. The page appears in LLT's menu.
+- **Install:** download [`NoiseSuppression.zip`](https://github.com/OddGentleman/LLT-MicNoiseSuppression/releases/latest/download/NoiseSuppression.zip) and copy `NoiseSuppression.dll` to `%LOCALAPPDATA%\LenovoLegionToolkit\Plugins\NoiseSuppression\` with LLT closed. The page appears in LLT's menu.
 - **Status:** tested on a Legion 5 16IRX9. Voice ID enrollment is experimental.
 
 The rest of this document explains each option, how Lenovo's noise suppression works, and how the plugin is built.
@@ -25,6 +29,7 @@ The rest of this document explains each option, how Lenovo's noise suppression w
 - [Troubleshooting](#troubleshooting)
 - [Building from source](#building-from-source)
 - [Translating](#translating)
+- [License](#license)
 
 ## What you get
 
@@ -48,7 +53,7 @@ Tested on a Legion 5 16IRX9 (83DG) with the Realtek microphone array and AISpeec
 ## Install
 
 1. Close Legion Toolkit: right-click the tray icon, then **Exit**. LLT locks loaded plugins.
-2. Download `NoiseSuppression.zip` from the plugins repository's Releases, or build it (see [Building from source](#building-from-source)).
+2. Download `NoiseSuppression.zip` from this repository's [latest release](https://github.com/OddGentleman/LLT-MicNoiseSuppression/releases/latest), or build it (see [Building from source](#building-from-source)).
 3. Put `NoiseSuppression.dll` in:
 
    ```
@@ -63,11 +68,11 @@ To uninstall, close LLT and delete that folder. Its settings and cached library 
 
 ### Install scripts
 
-`Installer/` has scripts that do the steps above for you:
+The release also has `NoiseSuppression-<version>-with-installer.zip`, and `Installer/` in this repository has the same scripts:
 
 - `Install.cmd` / `Uninstall.cmd` run `Install-NoiseSuppression.ps1`, which copies the DLL next to it, checks that LLT is closed and warns if AISpeech or the Vantage add-in is missing. `-Uninstall -KeepData` keeps the settings.
 - `NoiseSuppression.iss` builds a per-user `setup.exe` with Inno Setup 6.
-- `make-noise-suppression.bat package` in the repository root builds a zip with the DLL and these scripts (and the setup.exe if Inno Setup is installed).
+- `make.bat package` builds a zip with the DLL and these scripts (and the setup.exe if Inno Setup is installed).
 
 ## Where it shows up
 
@@ -163,16 +168,16 @@ If your voice sounds over-processed or "underwater", turn off Windows Voice Clar
 
 | File | Role |
 |---|---|
-| `AispeechSdk.cs` | Finds `AispeechSDK.dll` (newest Vantage add-in version, or the cached copy), loads it and calls its exported functions through function pointers. The signatures were recovered from the library. |
-| `AispeechEndpoints.cs` | Finds microphones that have the AISpeech APO by reading the Windows audio device registry (`MMDevices\Audio\Capture\*\FxProperties`). It builds the endpoint ids the service expects, such as `{0.0.1.00000000}.{guid}`. |
-| `VoiceRecorder.cs` | Records the Voice ID sample with the Windows `waveIn` API (16 kHz, mono, 16-bit WAV). |
-| `NoiseSuppressionEngine.cs` | Runs SDK calls one at a time on a background thread. Works out which modes the hardware supports, applies modes, handles Voice ID and speaker settings, and applies the default or saved mode on startup. |
-| `NoiseSuppressionControl.cs` | The cards UI shown on the page. |
-| `NoiseSuppressionPage.cs` | The navigation page. |
-| `NoiseSuppressionProvider.cs` | The plugin entry point (`IExtensionProvider`). Registers the page and starts the engine. |
-| `NavigationIconPatcher.cs` | Gives the menu item a microphone icon. LLT's plugin API offers only a gauge icon, and an item without one shows as a blank button when selected, so the plugin sets the icon on the menu item after LLT creates it. Best effort: if a future LLT builds its menu differently, the icon stays blank and nothing else is affected. |
-| `Resources/Resource.resx` | All user-visible text, for translation. |
-| `SatelliteAssemblyLoader.cs` | Loads translations embedded in the DLL, the same way CustomFanCurve does. |
+| `NoiseSuppression/AispeechSdk.cs` | Finds `AispeechSDK.dll` (newest Vantage add-in version, or the cached copy), loads it and calls its exported functions through function pointers. The signatures were recovered from the library. |
+| `NoiseSuppression/AispeechEndpoints.cs` | Finds microphones that have the AISpeech APO by reading the Windows audio device registry (`MMDevices\Audio\Capture\*\FxProperties`). It builds the endpoint ids the service expects, such as `{0.0.1.00000000}.{guid}`. |
+| `NoiseSuppression/VoiceRecorder.cs` | Records the Voice ID sample with the Windows `waveIn` API (16 kHz, mono, 16-bit WAV). |
+| `NoiseSuppression/NoiseSuppressionEngine.cs` | Runs SDK calls one at a time on a background thread. Works out which modes the hardware supports, applies modes, handles Voice ID and speaker settings, and applies the default or saved mode on startup. |
+| `NoiseSuppression/NoiseSuppressionControl.cs` | The cards UI shown on the page. |
+| `NoiseSuppression/NoiseSuppressionPage.cs` | The navigation page. |
+| `NoiseSuppression/NoiseSuppressionProvider.cs` | The plugin entry point (`IExtensionProvider`). Registers the page and starts the engine. |
+| `NoiseSuppression/NavigationIconPatcher.cs` | Gives the menu item a microphone icon. LLT's plugin API offers only a gauge icon, and an item without one shows as a blank button when selected, so the plugin sets the icon on the menu item after LLT creates it. Best effort: if a future LLT builds its menu differently, the icon stays blank and nothing else is affected. |
+| `NoiseSuppression/Resources/Resource.resx` | All user-visible text, for translation. |
+| `NoiseSuppression/SatelliteAssemblyLoader.cs` | Loads translations embedded in the DLL, the same way the official CustomFanCurve plugin does. |
 | `Installer/` | PowerShell installer and uninstaller, `.cmd` wrappers, and an Inno Setup script. |
 
 **AISpeech SDK functions used:**
@@ -218,16 +223,29 @@ The plugin writes its log to `%LOCALAPPDATA%\LenovoLegionToolkit\log\plugin_Leno
 Requirements:
 
 - .NET 9 SDK.
-- An LLT source checkout (the official repository's `dev` branch, as the release workflow uses). Set the `LLT_SOURCE` environment variable, or place this repository next to it.
+- An LLT source checkout (the official repository's `dev` branch, as the workflows use). Set the `LLT_SOURCE` environment variable to its folder, or place this repository inside it.
 
 ```bat
 dotnet publish NoiseSuppression\NoiseSuppression.csproj -c Release -o out\Plugins\NoiseSuppression
 ```
 
-The result is the single file `out\Plugins\NoiseSuppression\NoiseSuppression.dll`. `make-noise-suppression.bat` does the same and installs it for the current user.
+The result is the single file `out\Plugins\NoiseSuppression\NoiseSuppression.dll`. `make.bat` does the same and installs it for the current user (close LLT first).
 
-The plugin also builds with the rest of the repository (`dotnet build LenovoLegionToolkit-Plugins.slnx -c Release`) and with the repository's **Publish Release** GitHub workflow, which zips `NoiseSuppression.dll` into the release like the other plugins.
+**GitHub Actions.** `Build` compiles every push and pull request against the official LLT `dev` branch. `Release` runs when a version tag is pushed and publishes `NoiseSuppression.zip` (the DLL only) and the `-with-installer` zip:
+
+```bat
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+The tag sets the plugin version.
 
 ## Translating
 
-All text is in `Resources/Resource.resx` (English). To add a language, follow the repository's localization steps: copy it to `Resource.<culture>.resx` (for example `Resource.de.resx`), translate the values, and add the culture to `<SatelliteResourceLanguages>` in `NoiseSuppression.csproj`. The build embeds the translation into `NoiseSuppression.dll`, and the plugin follows the language selected in LLT.
+All text is in `NoiseSuppression/Resources/Resource.resx` (English). To add a language, copy it to `Resource.<culture>.resx` (for example `Resource.de.resx`), translate the values, and add the culture to `<SatelliteResourceLanguages>` in `NoiseSuppression/NoiseSuppression.csproj`. The build embeds the translation into `NoiseSuppression.dll`, and the plugin follows the language selected in LLT.
+
+## License
+
+GPL-3.0, like Lenovo Legion Toolkit and its official plugins. See [LICENSE](LICENSE). The project setup and `SatelliteAssemblyLoader.cs` come from [LenovoLegionToolkit-Plugins](https://github.com/LenovoLegionToolkit-Team/LenovoLegionToolkit-Plugins).
+
+Not affiliated with Lenovo. `AispeechSDK.dll` belongs to Lenovo and AISpeech and isn't included; the plugin loads it from Lenovo Vantage's folder on your PC.

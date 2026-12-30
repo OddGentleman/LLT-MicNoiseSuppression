@@ -1,10 +1,10 @@
 ; Inno Setup script: a per-user setup.exe that adds the Noise Suppression plugin to any
 ; Lenovo Legion Toolkit install. Build with Inno Setup 6:
 ;   ISCC.exe NoiseSuppression.iss /DSourceDir=<folder with NoiseSuppression.dll>
-; make-noise-suppression.bat package runs this automatically when Inno Setup is installed.
+; make.bat package runs this automatically when Inno Setup is installed.
 
 #ifndef SourceDir
-  #define SourceDir "..\bin\Publish"
+  #define SourceDir "..\NoiseSuppression\bin\Publish"
 #endif
 #ifndef AppVersion
   #define AppVersion "1.0.0"
@@ -20,7 +20,7 @@ DisableDirPage=yes
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputBaseFilename=NoiseSuppression-Setup-{#AppVersion}
-OutputDir=..\..\out
+OutputDir=..\out
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
