@@ -16,7 +16,6 @@ Tested on a Legion 5 16IRX9 (83DG) with the Realtek microphone array and AISpeec
 - [How Lenovo's noise suppression works](#how-lenovos-noise-suppression-works)
 - [How the plugin works](#how-the-plugin-works)
 - [Limits and assumptions](#limits-and-assumptions)
-- [Why not RNNoise (werman/noise-suppression-for-voice)?](#why-not-rnnoise-wermannoise-suppression-for-voice)
 - [Troubleshooting](#troubleshooting)
 - [Building from source](#building-from-source)
 
