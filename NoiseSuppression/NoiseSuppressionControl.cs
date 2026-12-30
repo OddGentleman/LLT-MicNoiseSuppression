@@ -13,13 +13,11 @@ using WpfTextBlock = System.Windows.Controls.TextBlock;
 namespace LenovoLegionToolkit.Plugin.NoiseSuppression;
 
 /// <summary>
-/// Noise suppression cards. Used both as the dashboard section and on the plugin page
-/// (<paramref name="showDetails"/> adds the startup option and engine information).
+/// The noise suppression cards shown on the plugin page.
 /// </summary>
 public sealed class NoiseSuppressionControl : UserControl
 {
     private readonly NoiseSuppressionEngine _engine;
-    private readonly bool _showDetails;
 
     private readonly WpfTextBlock _unavailableText = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
 
@@ -50,10 +48,9 @@ public sealed class NoiseSuppressionControl : UserControl
     private bool _updating;
     private int _refreshVersion;
 
-    public NoiseSuppressionControl(NoiseSuppressionEngine engine, bool showDetails)
+    public NoiseSuppressionControl(NoiseSuppressionEngine engine)
     {
         _engine = engine;
-        _showDetails = showDetails;
 
         var root = new StackPanel();
         root.Children.Add(_unavailableText);
@@ -85,17 +82,14 @@ public sealed class NoiseSuppressionControl : UserControl
         _speakerToggle.Click += SpeakerToggle_Click;
         root.Children.Add(_speakerCard);
 
-        if (_showDetails)
-        {
-            var reapplySubtitle = Subtitle();
-            reapplySubtitle.Text = Resource.Reapply_Subtitle;
-            Setup(_reapplyCard, SymbolRegular.ArrowSync24, Resource.Reapply_Title, reapplySubtitle, _reapplyToggle);
-            _reapplyToggle.Click += ReapplyToggle_Click;
-            root.Children.Add(_reapplyCard);
+        var reapplySubtitle = Subtitle();
+        reapplySubtitle.Text = Resource.Reapply_Subtitle;
+        Setup(_reapplyCard, SymbolRegular.ArrowSync24, Resource.Reapply_Title, reapplySubtitle, _reapplyToggle);
+        _reapplyToggle.Click += ReapplyToggle_Click;
+        root.Children.Add(_reapplyCard);
 
-            Setup(_infoCard, SymbolRegular.Info24, Resource.Engine_Title, _infoSubtitle, null);
-            root.Children.Add(_infoCard);
-        }
+        Setup(_infoCard, SymbolRegular.Info24, Resource.Engine_Title, _infoSubtitle, null);
+        root.Children.Add(_infoCard);
 
         Content = root;
 
@@ -172,7 +166,7 @@ public sealed class NoiseSuppressionControl : UserControl
     {
         var version = ++_refreshVersion;
         var state = await _engine.GetStateAsync();
-        var reapply = _showDetails ? await _engine.GetReapplyOnStartupAsync() : true;
+        var reapply = await _engine.GetReapplyOnStartupAsync();
 
         if (version != _refreshVersion)
             return;
@@ -225,14 +219,11 @@ public sealed class NoiseSuppressionControl : UserControl
         _speakerCard.Visibility = state.IsAvailable && state.IsSpeakerSupported ? Visibility.Visible : Visibility.Collapsed;
         _speakerToggle.IsChecked = state.IsSpeakerEnabled;
 
-        if (_showDetails)
-        {
-            _reapplyCard.Visibility = state.IsAvailable ? Visibility.Visible : Visibility.Collapsed;
-            _reapplyToggle.IsChecked = reapply;
+        _reapplyCard.Visibility = state.IsAvailable ? Visibility.Visible : Visibility.Collapsed;
+        _reapplyToggle.IsChecked = reapply;
 
-            _infoCard.Visibility = state.IsAvailable ? Visibility.Visible : Visibility.Collapsed;
-            _infoSubtitle.Text = string.Format(Resource.Engine_Info, state.MicrophoneName, state.SdkPath ?? Resource.Engine_NotLoaded);
-        }
+        _infoCard.Visibility = state.IsAvailable ? Visibility.Visible : Visibility.Collapsed;
+        _infoSubtitle.Text = string.Format(Resource.Engine_Info, state.MicrophoneName, state.SdkPath ?? Resource.Engine_NotLoaded);
     }
 
     private async void ModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)

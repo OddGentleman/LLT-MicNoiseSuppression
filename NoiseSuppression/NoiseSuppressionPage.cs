@@ -22,7 +22,7 @@ public sealed class NoiseSuppressionPage : UiPage
 
         if (NoiseSuppressionProvider.Engine is { } engine)
         {
-            root.Children.Add(new NoiseSuppressionControl(engine, showDetails: true));
+            root.Children.Add(new NoiseSuppressionControl(engine));
         }
         else
         {

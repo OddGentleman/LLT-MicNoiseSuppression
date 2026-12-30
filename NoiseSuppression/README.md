@@ -1,10 +1,16 @@
 # Noise Suppression plugin for Lenovo Legion Toolkit
 
-This plugin adds Lenovo Vantage's **AI noise suppression** controls to Lenovo Legion Toolkit (LLT). You no longer need Vantage open to change the microphone mode.
+## TL;DR
 
-It does not ship its own noise filter. It drives the AISpeech engine that Lenovo already installs with the audio driver, the same way Vantage does. Every option Vantage offers for this engine is available, and **Standard Mode (multiple voices)** is the default.
+- **What:** Lenovo Vantage's AI microphone noise suppression controls, inside Lenovo Legion Toolkit (LLT). No Vantage window needed.
+- **Options:** microphone mode (Standard, Voice Focus, Spatial, VoiceID, Off, Far-Field where supported), Voice ID enrollment, speaker noise cancelling, restore mode on startup.
+- **Default:** Standard Mode (multiple voices, 360° pickup with noise removal).
+- **How:** it doesn't add its own filter. It controls the AISpeech engine that Lenovo's audio driver already runs on the built-in microphone, through the same Lenovo library Vantage uses.
+- **Needs:** a Lenovo laptop with the AISpeech audio driver (`AISpeechService`) and Lenovo Vantage's noise cancelling add-in installed once (for `AispeechSDK.dll`, which the plugin doesn't redistribute). On other laptops the page says it's unavailable.
+- **Install:** copy `NoiseSuppression.dll` to `%LOCALAPPDATA%\LenovoLegionToolkit\Plugins\NoiseSuppression\` with LLT closed. The page appears in LLT's menu.
+- **Status:** tested on a Legion 5 16IRX9. Voice ID enrollment is experimental.
 
-Tested on a Legion 5 16IRX9 (83DG) with the Realtek microphone array and AISpeech driver package `aispeechapo.inf`.
+The rest of this document explains each option, how Lenovo's noise suppression works, and how the plugin is built.
 
 ## Contents
 
@@ -18,6 +24,7 @@ Tested on a Legion 5 16IRX9 (83DG) with the Realtek microphone array and AISpeec
 - [Limits and assumptions](#limits-and-assumptions)
 - [Troubleshooting](#troubleshooting)
 - [Building from source](#building-from-source)
+- [Translating](#translating)
 
 ## What you get
 
@@ -26,6 +33,8 @@ Tested on a Legion 5 16IRX9 (83DG) with the Realtek microphone array and AISpeec
 - **Speaker noise cancelling**: plays only voices from your speakers during noisy calls.
 - **Restore mode on startup**: when LLT starts, the microphone is set back to your chosen mode if Vantage, a driver update or Windows changed it. On by default.
 - **First run**: if you never picked a mode, the plugin switches the microphone to Standard Mode (multiple voices).
+
+Tested on a Legion 5 16IRX9 (83DG) with the Realtek microphone array and AISpeech driver package `aispeechapo.inf`.
 
 ## Requirements
 
@@ -38,23 +47,27 @@ Tested on a Legion 5 16IRX9 (83DG) with the Realtek microphone array and AISpeec
 
 ## Install
 
-Close Legion Toolkit first: right-click the tray icon, then **Exit**. LLT locks loaded plugins.
+1. Close Legion Toolkit: right-click the tray icon, then **Exit**. LLT locks loaded plugins.
+2. Download `NoiseSuppression.zip` from the plugins repository's Releases, or build it (see [Building from source](#building-from-source)).
+3. Put `NoiseSuppression.dll` in:
 
-Pick one:
+   ```
+   %LOCALAPPDATA%\LenovoLegionToolkit\Plugins\NoiseSuppression\
+   ```
 
-- **Zip package**: extract `NoiseSuppression-<version>.zip` and run `Install.cmd`. Run `Uninstall.cmd` to remove it.
-- **Setup.exe** (if built with Inno Setup): run `NoiseSuppression-Setup-<version>.exe`. Remove it from Windows **Settings → Apps**.
-- **From source**: run `make-noise-suppression.bat` in the repository root.
+4. Start LLT.
 
-The installer copies one file, `NoiseSuppression.dll`, to:
+The plugin is per user, so no administrator rights are needed, and it works with any LLT install. Updating or reinstalling LLT keeps it.
 
-```
-%LOCALAPPDATA%\LenovoLegionToolkit\Plugins\NoiseSuppression\
-```
+To uninstall, close LLT and delete that folder. Its settings and cached library are in `%LOCALAPPDATA%\LenovoLegionToolkit\Plugins\Configs\NoiseSuppression\`; delete that too for a clean removal. The microphone stays in its current mode.
 
-LLT loads plugins from that folder, whichever installer, version or fork of LLT you use, so this works with any LLT install. It's per user, so no administrator rights are needed.
+### Install scripts
 
-Uninstalling also removes the plugin's settings and its cached library (`Plugins\Configs\NoiseSuppression`). Use `Install-NoiseSuppression.ps1 -Uninstall -KeepData` to keep them. The microphone stays in its current mode after you uninstall.
+`Installer/` has scripts that do the steps above for you:
+
+- `Install.cmd` / `Uninstall.cmd` run `Install-NoiseSuppression.ps1`, which copies the DLL next to it, checks that LLT is closed and warns if AISpeech or the Vantage add-in is missing. `-Uninstall -KeepData` keeps the settings.
+- `NoiseSuppression.iss` builds a per-user `setup.exe` with Inno Setup 6.
+- `make-noise-suppression.bat package` in the repository root builds a zip with the DLL and these scripts (and the setup.exe if Inno Setup is installed).
 
 ## Where it shows up
 
@@ -208,9 +221,10 @@ Requirements:
 - An LLT source checkout (the official repository's `dev` branch, as the release workflow uses). Set the `LLT_SOURCE` environment variable, or place this repository next to it.
 
 ```bat
-make-noise-suppression.bat            :: build and install for the current user
-make-noise-suppression.bat package    :: build out\NoiseSuppression-1.0.0.zip (and setup.exe if Inno Setup 6 is installed)
+dotnet publish NoiseSuppression\NoiseSuppression.csproj -c Release -o out\Plugins\NoiseSuppression
 ```
+
+The result is the single file `out\Plugins\NoiseSuppression\NoiseSuppression.dll`. `make-noise-suppression.bat` does the same and installs it for the current user.
 
 The plugin also builds with the rest of the repository (`dotnet build LenovoLegionToolkit-Plugins.slnx -c Release`) and with the repository's **Publish Release** GitHub workflow, which zips `NoiseSuppression.dll` into the release like the other plugins.
 

@@ -94,9 +94,13 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
 
             if (!state.IsAvailable)
             {
-                _log.Trace($"[NoiseSuppression] Not available: {state.UnavailableReason}");
+                _log.Trace($"Not available: {state.UnavailableReason}");
                 return;
             }
+
+            _log.Trace($"Microphone \"{state.MicrophoneName}\": mode={state.CurrentMode}, modes=[{string.Join(", ", state.Modes.Select(m => m.Mode))}], " +
+                       $"voiceId={(state.IsVoiceIdSupported ? (state.IsVoiceIdEnrolled ? "enrolled" : "supported") : "no")}, " +
+                       $"speaker={(state.IsSpeakerSupported ? (state.IsSpeakerEnabled ? "on" : "off") : "no")}");
 
             var desired = saved is { } s && Enum.IsDefined(typeof(MicMode), s) ? (MicMode)s : DefaultMode;
             var isFirstRun = saved is null;
@@ -114,16 +118,16 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
             var option = state.Modes.FirstOrDefault(m => m.Mode == desired);
             if (option is null || !option.IsSelectable)
             {
-                _log.Trace($"[NoiseSuppression] Saved mode {desired} is not available on this microphone; leaving {state.CurrentMode}.");
+                _log.Trace($"Saved mode {desired} is not available on this microphone; leaving {state.CurrentMode}.");
                 return;
             }
 
-            _log.Trace($"[NoiseSuppression] Applying {(isFirstRun ? "default" : "saved")} mode {desired} (was {state.CurrentMode}).");
+            _log.Trace($"Applying {(isFirstRun ? "default" : "saved")} mode {desired} (was {state.CurrentMode}).");
             await SetMicModeAsync(desired).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
-            _log.Error("[NoiseSuppression] Startup apply failed", ex);
+            _log.Error("Startup apply failed", ex);
         }
     }
 
@@ -200,7 +204,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
             foreach (var ep in targets)
             {
                 var result = sdk.SetEffectMode((int)mode, ep);
-                _log.Trace($"[NoiseSuppression] SetEffectMode({mode}={(int)mode}, {ep ?? "default"}) = {result}");
+                _log.Trace($"SetEffectMode({mode}={(int)mode}, {ep ?? "default"}) = {result}");
                 success |= result >= 0 && sdk.GetCurrentMode(ep) == (int)mode;
             }
             return success;
@@ -219,7 +223,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
         {
             var ep = PrimaryEndpoint();
             var result = sdk.SetDownLinkStatus(enabled, ep);
-            _log.Trace($"[NoiseSuppression] SetDownLinkStatus({enabled}, {ep ?? "default"}) = {result}");
+            _log.Trace($"SetDownLinkStatus({enabled}, {ep ?? "default"}) = {result}");
             return result >= 0 && sdk.QueryDownLinkStatus(ep) == (enabled ? 1 : 0);
         }, _ => false).ConfigureAwait(false);
 
@@ -238,7 +242,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
                 sdk.SetEffectMode((int)DefaultMode, ep);
 
             var result = sdk.RemoveVoiceId(ep);
-            _log.Trace($"[NoiseSuppression] RemoveVoiceID({ep ?? "default"}) = {result}");
+            _log.Trace($"RemoveVoiceID({ep ?? "default"}) = {result}");
             return sdk.QueryVoiceIdStatus(ep) != VoiceIdEnrolled;
         }, _ => false).ConfigureAwait(false);
 
@@ -264,7 +268,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            _log.Error("[NoiseSuppression] Voice recording failed", ex);
+            _log.Error("Voice recording failed", ex);
             return string.Format(Resource.Error_RecordFailed, ex.Message);
         }
 
@@ -272,7 +276,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
         {
             var ep = PrimaryEndpoint();
             var result = sdk.SetVoiceIdFromFile(wavPath, ep);
-            _log.Trace($"[NoiseSuppression] SetVoiceID(file, {ep ?? "default"}) = {result}");
+            _log.Trace($"SetVoiceID(file, {ep ?? "default"}) = {result}");
 
             for (var i = 0; i < 20; i++)
             {
@@ -307,7 +311,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
     private void RaiseStateChanged()
     {
         try { StateChanged?.Invoke(this, EventArgs.Empty); }
-        catch (Exception ex) { _log.Error("[NoiseSuppression] StateChanged handler failed", ex); }
+        catch (Exception ex) { _log.Error("StateChanged handler failed", ex); }
     }
 
     private async Task<T> RunAsync<T>(Func<AispeechSdk, T> action, Func<string, T> unavailable)
@@ -327,7 +331,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
                 }
                 catch (Exception ex)
                 {
-                    _log.Error("[NoiseSuppression] SDK call failed", ex);
+                    _log.Error("SDK call failed", ex);
                     return unavailable(string.Format(Resource.Error_CallFailed, ex.Message));
                 }
             }).ConfigureAwait(false);
@@ -365,14 +369,14 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
                 return null;
             }
 
-            _log.Trace($"[NoiseSuppression] AISpeech SDK loaded from {path}");
+            _log.Trace($"AISpeech SDK loaded from {path}");
             _loadError = null;
             return _sdk = sdk;
         }
         catch (Exception ex)
         {
             _loadError = string.Format(Resource.Error_LoadFailed, ex.Message);
-            _log.Error("[NoiseSuppression] SDK load failed", ex);
+            _log.Error("SDK load failed", ex);
             return null;
         }
     }
