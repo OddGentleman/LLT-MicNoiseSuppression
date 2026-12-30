@@ -33,6 +33,18 @@ public sealed class NoiseSuppressionProvider : IExtensionProvider
             Icon = ExtensionIcon.None
         });
 
+        _ = context.UiDispatcher.InvokeAsync(() =>
+        {
+            try
+            {
+                NavigationIconPatcher.Register("noiseSuppression", Wpf.Ui.Common.SymbolRegular.Mic24);
+            }
+            catch (Exception ex)
+            {
+                context.Logger.Error("[NoiseSuppression] Could not set the menu icon", ex);
+            }
+        });
+
         _dashboardRegistered = TryRegisterDashboard(context, engine);
         if (!_dashboardRegistered)
             context.Logger.Trace("[NoiseSuppression] This Legion Toolkit build has no dashboard sections for plugins; using the plugin page only.");
