@@ -193,16 +193,6 @@ If your voice sounds over-processed or "underwater", turn off Windows Voice Clar
 - **Updating LLT.** Plugins live outside LLT's install folder, so updating or reinstalling LLT keeps the plugin. If you run the fork build for the dashboard section and then install an official LLT update, you lose the dashboard section and keep the page.
 - **External microphones.** The AISpeech APO is attached only to the built-in microphone (and, on some models, the 3.5 mm headset jack). USB and Bluetooth headsets aren't processed.
 
-## Why not RNNoise (werman/noise-suppression-for-voice)?
-
-[werman/noise-suppression-for-voice](https://github.com/werman/noise-suppression-for-voice) packages Xiph's RNNoise as LADSPA, LV2 and VST plugins. We looked at it as a replacement or an extra.
-
-- **It's weaker than what the laptop already has.** RNNoise is a 2017-era small recurrent network working on a single channel. AISpeech uses the whole microphone array (beamforming), newer models, echo cancellation and Voice ID. On this hardware the built-in engine is the better filter.
-- **No Windows integration of its own.** On Windows, werman's plugin runs only inside a VST host: Equalizer APO with its VST support, OBS, or a virtual audio cable plus a host app. LLT has no audio pipeline to host it in, so integrating it would mean shipping and configuring a third-party driver stack.
-- **Stacking hurts.** Running RNNoise after AISpeech adds latency and artefacts for no gain.
-
-**When it does make sense:** for **USB or Bluetooth headsets**, which AISpeech doesn't process, or on laptops without AISpeech. Set it up with Equalizer APO's VST support, or use OBS's built-in RNNoise filter for streaming. That's a per-device audio setup, outside the scope of this plugin.
-
 ## Troubleshooting
 
 | Message or symptom | What to do |
