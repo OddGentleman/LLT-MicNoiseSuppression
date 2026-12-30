@@ -59,10 +59,7 @@ Uninstalling also removes the plugin's settings and its cached library (`Plugins
 
 ## Where it shows up
 
-- **Plugin page**: a **Noise Suppression** item in LLT's navigation menu. It is available on every LLT build and has all options, plus engine information.
-- **Dashboard section**: a **Noise Suppression** section on the LLT dashboard, with the mode, Voice ID and speaker cards.
-  - This needs an LLT build with the plugin dashboard API: branch [`feature/plugin-dashboard-groups`](https://github.com/OddGentleman/LenovoLegionToolkit/tree/feature/plugin-dashboard-groups) of the LLT fork, proposed upstream.
-  - On LLT builds without that API, the plugin notes this in the log and offers only the page. Nothing breaks.
+A **Noise Suppression** item, with a microphone icon, appears in LLT's navigation menu. Its page has all the options described below.
 
 ## Modes and options
 
@@ -112,11 +109,11 @@ If your voice sounds over-processed or "underwater", turn off Windows Voice Clar
 
 **Speaker noise cancelling** (Vantage: "Speaker noise cancelling", the service calls it *downlink*). The AISpeech service filters what plays through your speakers so that only voices come through. Lenovo recommends it for calls with heavy background noise and advises against using it for music or videos.
 
-**Restore mode on startup** (plugin page only, on by default). Each time LLT starts, the plugin reads the microphone's current mode. If it differs from the mode you last chose in the plugin, it sets yours back. Turn this off if you want Vantage or another tool to own the setting; the plugin then changes the mode only when you pick one.
+**Restore mode on startup** (on by default). Each time LLT starts, the plugin reads the microphone's current mode. If it differs from the mode you last chose in the plugin, it sets yours back. Turn this off if you want Vantage or another tool to own the setting; the plugin then changes the mode only when you pick one.
 
 **First run.** If you have never chosen a mode in the plugin, it switches the microphone to Standard Mode once and remembers that. If the microphone is already in Standard Mode, nothing changes.
 
-**Engine card** (plugin page only). Shows the microphone the plugin controls and which copy of Lenovo's library it loaded, to help troubleshooting.
+**Engine card**. Shows the microphone the plugin controls and which copy of Lenovo's library it loaded, to help troubleshooting.
 
 **Mode is applied to every active AISpeech microphone**, like Vantage does. The state shown comes from the main (active) microphone array.
 
@@ -158,10 +155,12 @@ If your voice sounds over-processed or "underwater", turn off Windows Voice Clar
 | `AispeechEndpoints.cs` | Finds microphones that have the AISpeech APO by reading the Windows audio device registry (`MMDevices\Audio\Capture\*\FxProperties`). It builds the endpoint ids the service expects, such as `{0.0.1.00000000}.{guid}`. |
 | `VoiceRecorder.cs` | Records the Voice ID sample with the Windows `waveIn` API (16 kHz, mono, 16-bit WAV). |
 | `NoiseSuppressionEngine.cs` | Runs SDK calls one at a time on a background thread. Works out which modes the hardware supports, applies modes, handles Voice ID and speaker settings, and applies the default or saved mode on startup. |
-| `NoiseSuppressionControl.cs` | The cards UI, used both on the dashboard and on the page. |
+| `NoiseSuppressionControl.cs` | The cards UI shown on the page. |
 | `NoiseSuppressionPage.cs` | The navigation page. |
-| `NoiseSuppressionProvider.cs` | The plugin entry point. Registers the page and, where supported, the dashboard section. |
+| `NoiseSuppressionProvider.cs` | The plugin entry point (`IExtensionProvider`). Registers the page and starts the engine. |
 | `NavigationIconPatcher.cs` | Gives the menu item a microphone icon. LLT's plugin API offers only a gauge icon, and an item without one shows as a blank button when selected, so the plugin sets the icon on the menu item after LLT creates it. Best effort: if a future LLT builds its menu differently, the icon stays blank and nothing else is affected. |
+| `Resources/Resource.resx` | All user-visible text, for translation. |
+| `SatelliteAssemblyLoader.cs` | Loads translations embedded in the DLL, the same way CustomFanCurve does. |
 | `Installer/` | PowerShell installer and uninstaller, `.cmd` wrappers, and an Inno Setup script. |
 
 **AISpeech SDK functions used:**
@@ -181,8 +180,6 @@ If your voice sounds over-processed or "underwater", turn off Windows Voice Clar
 - `MicMode`: your chosen mode.
 - `ReapplyOnStartup`: whether to restore the mode at startup.
 
-**Dashboard API.** The dashboard section uses `IExtensionContext.Dashboard`, which exists only in the LLT fork branch above (see its `docs/plugin-dashboard-groups.md`). The plugin calls it inside a separate, non-inlined method wrapped in `try/catch (MissingMethodException / TypeLoadException)`. The same DLL therefore loads on both the official LLT and the fork.
-
 ## Limits and assumptions
 
 - **Not affiliated with Lenovo.** The plugin uses an undocumented library. Calls were recovered from the shipped binaries, and only read calls and mode changes were verified on one machine.
@@ -190,7 +187,7 @@ If your voice sounds over-processed or "underwater", turn off Windows Voice Clar
 - **Far-Field Mode** depends on the microphone hardware. Vantage decides it with calls that the SDK version on this laptop doesn't export, so the plugin can't tell whether it's supported. It shows Far-Field only when the microphone is already in that mode.
 - **Vantage's automatic voice re-enrollment and "raw mode"** aren't in this SDK version, so they're not offered.
 - **Vantage can change the mode too.** If Vantage is installed, its add-in may set its own saved mode when it starts. "Restore mode on startup" sets yours back when LLT starts. To avoid back-and-forth, pick the same mode in both, or uninstall Vantage. The plugin keeps its own copy of the library.
-- **Updating LLT.** Plugins live outside LLT's install folder, so updating or reinstalling LLT keeps the plugin. If you run the fork build for the dashboard section and then install an official LLT update, you lose the dashboard section and keep the page.
+- **Updating LLT.** Plugins live outside LLT's install folder, so updating or reinstalling LLT keeps the plugin.
 - **External microphones.** The AISpeech APO is attached only to the built-in microphone (and, on some models, the 3.5 mm headset jack). USB and Bluetooth headsets aren't processed.
 
 ## Troubleshooting
@@ -201,19 +198,23 @@ If your voice sounds over-processed or "underwater", turn off Windows Voice Clar
 | "AispeechSDK.dll was not found" | Install Lenovo Vantage, open its audio settings once so the noise cancelling add-in downloads, then restart LLT. |
 | "Could not connect to the AISpeech service" | Check that `AISpeechService` is running (`services.msc`). |
 | Mode doesn't stick | Vantage may be resetting it. See [Limits](#limits-and-assumptions). |
-| No dashboard section | Your LLT build lacks the plugin dashboard API. Use the plugin page, or the fork build. |
 
-Plugin messages appear in LLT's log with the prefix `[NoiseSuppression]`. Turn on logging by starting LLT with the `--trace` argument.
+The plugin writes its log to `%LOCALAPPDATA%\LenovoLegionToolkit\log\plugin_NoiseSuppression.log`. LLT always writes this file; no debug option is needed.
 
 ## Building from source
 
 Requirements:
 
 - .NET 9 SDK.
-- An LLT source checkout. Set the `LLT_SOURCE` environment variable, or place this repository next to it.
-- For the dashboard API, the checkout must be on `feature/plugin-dashboard-groups`. The DLL built from it still runs on official LLT.
+- An LLT source checkout (the official repository's `dev` branch, as the release workflow uses). Set the `LLT_SOURCE` environment variable, or place this repository next to it.
 
 ```bat
 make-noise-suppression.bat            :: build and install for the current user
 make-noise-suppression.bat package    :: build out\NoiseSuppression-1.0.0.zip (and setup.exe if Inno Setup 6 is installed)
 ```
+
+The plugin also builds with the rest of the repository (`dotnet build LenovoLegionToolkit-Plugins.slnx -c Release`) and with the repository's **Publish Release** GitHub workflow, which zips `NoiseSuppression.dll` into the release like the other plugins.
+
+## Translating
+
+All text is in `Resources/Resource.resx` (English). To add a language, follow the repository's localization steps: copy it to `Resource.<culture>.resx` (for example `Resource.de.resx`), translate the values, and add the culture to `<SatelliteResourceLanguages>` in `NoiseSuppression.csproj`. The build embeds the translation into `NoiseSuppression.dll`, and the plugin follows the language selected in LLT.

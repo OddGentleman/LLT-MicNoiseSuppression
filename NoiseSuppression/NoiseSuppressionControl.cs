@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using LenovoLegionToolkit.Plugin.NoiseSuppression.Resources;
 using Wpf.Ui.Common;
 using Wpf.Ui.Controls;
 using WpfButton = System.Windows.Controls.Button;
@@ -17,10 +18,6 @@ namespace LenovoLegionToolkit.Plugin.NoiseSuppression;
 /// </summary>
 public sealed class NoiseSuppressionControl : UserControl
 {
-    public const string VoicePrompt =
-        "Sets microphone listening range and intelligently reduces input noise. " +
-        "Only supports built-in device microphone or array.";
-
     private readonly NoiseSuppressionEngine _engine;
     private readonly bool _showDetails;
 
@@ -32,12 +29,12 @@ public sealed class NoiseSuppressionControl : UserControl
 
     private readonly CardControl _voiceIdCard = new();
     private readonly WpfTextBlock _voiceIdSubtitle = Subtitle();
-    private readonly WpfButton _recordButton = new() { Content = "Record", MinWidth = 100 };
-    private readonly WpfButton _removeButton = new() { Content = "Remove", MinWidth = 100, Margin = new Thickness(8, 0, 0, 0) };
+    private readonly WpfButton _recordButton = new() { Content = Resource.VoiceId_Record, MinWidth = 100 };
+    private readonly WpfButton _removeButton = new() { Content = Resource.VoiceId_Remove, MinWidth = 100, Margin = new Thickness(8, 0, 0, 0) };
     private readonly Border _recordPanel = new();
     private readonly ProgressBar _recordProgress = new() { Minimum = 0, Maximum = 1, Height = 4, Margin = new Thickness(0, 12, 0, 0) };
     private readonly WpfTextBlock _recordStatus = new() { Margin = new Thickness(0, 8, 0, 0), FontSize = 12 };
-    private readonly WpfButton _cancelRecordButton = new() { Content = "Cancel", Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly WpfButton _cancelRecordButton = new() { Content = Resource.VoiceId_Cancel, Margin = new Thickness(0, 12, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
 
     private readonly CardControl _speakerCard = new();
     private readonly ToggleSwitch _speakerToggle = new();
@@ -61,15 +58,15 @@ public sealed class NoiseSuppressionControl : UserControl
         var root = new StackPanel();
         root.Children.Add(_unavailableText);
 
-        Setup(_modeCard, SymbolRegular.Mic24, "Microphone noise suppression", _modeSubtitle, _modeCombo);
-        _modeSubtitle.Text = "Sets the microphone pickup range and reduces background noise.";
+        Setup(_modeCard, SymbolRegular.Mic24, Resource.Mic_Title, _modeSubtitle, _modeCombo);
+        _modeSubtitle.Text = Resource.Mic_DefaultSubtitle;
         _modeCombo.SelectionChanged += ModeCombo_SelectionChanged;
         root.Children.Add(_modeCard);
 
         var voiceButtons = new StackPanel { Orientation = Orientation.Horizontal };
         voiceButtons.Children.Add(_recordButton);
         voiceButtons.Children.Add(_removeButton);
-        Setup(_voiceIdCard, SymbolRegular.PersonVoice24, "Voice ID", _voiceIdSubtitle, voiceButtons);
+        Setup(_voiceIdCard, SymbolRegular.PersonVoice24, Resource.VoiceId_Title, _voiceIdSubtitle, voiceButtons);
         _recordButton.Click += RecordButton_Click;
         _removeButton.Click += RemoveButton_Click;
         root.Children.Add(_voiceIdCard);
@@ -83,20 +80,20 @@ public sealed class NoiseSuppressionControl : UserControl
         root.Children.Add(_recordPanel);
 
         var speakerSubtitle = Subtitle();
-        speakerSubtitle.Text = "Speakers play only voices and filter other sounds. For meetings with heavy background noise, not for music or videos.";
-        Setup(_speakerCard, SymbolRegular.Speaker224, "Speaker noise cancelling", speakerSubtitle, _speakerToggle);
+        speakerSubtitle.Text = Resource.Speaker_Subtitle;
+        Setup(_speakerCard, SymbolRegular.Speaker224, Resource.Speaker_Title, speakerSubtitle, _speakerToggle);
         _speakerToggle.Click += SpeakerToggle_Click;
         root.Children.Add(_speakerCard);
 
         if (_showDetails)
         {
             var reapplySubtitle = Subtitle();
-            reapplySubtitle.Text = "When Legion Toolkit starts, set the microphone back to the mode chosen here if something else changed it.";
-            Setup(_reapplyCard, SymbolRegular.ArrowSync24, "Restore mode on startup", reapplySubtitle, _reapplyToggle);
+            reapplySubtitle.Text = Resource.Reapply_Subtitle;
+            Setup(_reapplyCard, SymbolRegular.ArrowSync24, Resource.Reapply_Title, reapplySubtitle, _reapplyToggle);
             _reapplyToggle.Click += ReapplyToggle_Click;
             root.Children.Add(_reapplyCard);
 
-            Setup(_infoCard, SymbolRegular.Info24, "Engine", _infoSubtitle, null);
+            Setup(_infoCard, SymbolRegular.Info24, Resource.Engine_Title, _infoSubtitle, null);
             root.Children.Add(_infoCard);
         }
 
@@ -111,13 +108,13 @@ public sealed class NoiseSuppressionControl : UserControl
         var panel = new StackPanel();
         panel.Children.Add(new WpfTextBlock
         {
-            Text = $"Read this aloud in a normal voice until recording stops ({NoiseSuppressionEngine.VoiceSampleLength.TotalSeconds:0} seconds):",
+            Text = string.Format(Resource.VoiceId_ReadAloud, NoiseSuppressionEngine.VoiceSampleLength.TotalSeconds.ToString("0")),
             TextWrapping = TextWrapping.Wrap,
             FontSize = 12
         });
         panel.Children.Add(new WpfTextBlock
         {
-            Text = $"\u201C{VoicePrompt}\u201D",
+            Text = $"\u201C{Resource.VoiceId_Prompt}\u201D",
             TextWrapping = TextWrapping.Wrap,
             FontSize = 16,
             FontWeight = FontWeights.Medium,
@@ -127,7 +124,7 @@ public sealed class NoiseSuppressionControl : UserControl
         panel.Children.Add(_recordStatus);
         panel.Children.Add(new WpfTextBlock
         {
-            Text = "The recording is processed by the AISpeech service on this PC and is not uploaded. The temporary recording file is deleted afterwards.",
+            Text = Resource.VoiceId_Privacy,
             TextWrapping = TextWrapping.Wrap,
             FontSize = 12,
             Opacity = 0.7,
@@ -216,16 +213,14 @@ public sealed class NoiseSuppressionControl : UserControl
         _modeCombo.SelectedIndex = current is null ? -1 : state.Modes.ToList().IndexOf(current);
         _modeCombo.IsEnabled = !recording;
         _modeSubtitle.Text = current?.Description
-            ?? (state.CurrentMode is null ? "The microphone is in a mode this plugin doesn't know." : "Sets the microphone pickup range and reduces background noise.");
+            ?? (state.CurrentMode is null ? Resource.Mic_UnknownMode : Resource.Mic_DefaultSubtitle);
 
         _voiceIdCard.Visibility = state.IsVoiceIdSupported ? Visibility.Visible : Visibility.Collapsed;
-        _recordButton.Content = state.IsVoiceIdEnrolled ? "Re-record" : "Record";
+        _recordButton.Content = state.IsVoiceIdEnrolled ? Resource.VoiceId_ReRecord : Resource.VoiceId_Record;
         _recordButton.IsEnabled = state.CanEnrollVoiceId && !recording;
         _removeButton.Visibility = state.IsVoiceIdEnrolled ? Visibility.Visible : Visibility.Collapsed;
         _removeButton.IsEnabled = !recording;
-        _voiceIdSubtitle.Text = state.IsVoiceIdEnrolled
-            ? "Your voice is enrolled. Select VoiceID above to pick up only your voice."
-            : "Record your voice to use VoiceID mode, which picks up only enrolled voices.";
+        _voiceIdSubtitle.Text = state.IsVoiceIdEnrolled ? Resource.VoiceId_Enrolled : Resource.VoiceId_NotEnrolled;
 
         _speakerCard.Visibility = state.IsAvailable && state.IsSpeakerSupported ? Visibility.Visible : Visibility.Collapsed;
         _speakerToggle.IsChecked = state.IsSpeakerEnabled;
@@ -236,10 +231,7 @@ public sealed class NoiseSuppressionControl : UserControl
             _reapplyToggle.IsChecked = reapply;
 
             _infoCard.Visibility = state.IsAvailable ? Visibility.Visible : Visibility.Collapsed;
-            _infoSubtitle.Text =
-                $"AISpeech AI noise suppression, processed on the CPU by the audio driver.\n" +
-                $"Microphone: {state.MicrophoneName}\n" +
-                $"Control library: {state.SdkPath ?? "not loaded"}";
+            _infoSubtitle.Text = string.Format(Resource.Engine_Info, state.MicrophoneName, state.SdkPath ?? Resource.Engine_NotLoaded);
         }
     }
 
@@ -254,11 +246,9 @@ public sealed class NoiseSuppressionControl : UserControl
         _modeSubtitle.Text = option.Description;
         _modeCombo.IsEnabled = false;
         var ok = await _engine.SetMicModeAsync(option.Mode);
-        if (!ok)
-            _modeSubtitle.Text = $"Could not switch to {option.Title}. The AISpeech service did not accept the change.";
         await RefreshAsync();
         if (!ok)
-            _modeSubtitle.Text = $"Could not switch to {option.Title}. The AISpeech service did not accept the change.";
+            _modeSubtitle.Text = string.Format(Resource.Mic_SwitchFailed, option.Title);
     }
 
     private async void SpeakerToggle_Click(object sender, RoutedEventArgs e)
@@ -286,7 +276,7 @@ public sealed class NoiseSuppressionControl : UserControl
         var ok = await _engine.RemoveVoiceIdAsync();
         await RefreshAsync();
         if (!ok)
-            _voiceIdSubtitle.Text = "Could not remove the voice profile.";
+            _voiceIdSubtitle.Text = Resource.VoiceId_RemoveFailed;
     }
 
     private async void RecordButton_Click(object sender, RoutedEventArgs e)
@@ -299,7 +289,7 @@ public sealed class NoiseSuppressionControl : UserControl
         _removeButton.IsEnabled = false;
         _modeCombo.IsEnabled = false;
         _recordProgress.Value = 0;
-        _recordStatus.Text = "Recording…";
+        _recordStatus.Text = Resource.VoiceId_Recording;
         _cancelRecordButton.Visibility = Visibility.Visible;
         _recordPanel.Visibility = Visibility.Visible;
 
@@ -308,7 +298,7 @@ public sealed class NoiseSuppressionControl : UserControl
             _recordProgress.Value = p;
             if (p >= 1)
             {
-                _recordStatus.Text = "Creating your voice profile…";
+                _recordStatus.Text = Resource.VoiceId_Creating;
                 _cancelRecordButton.Visibility = Visibility.Collapsed;
             }
         });
@@ -329,7 +319,7 @@ public sealed class NoiseSuppressionControl : UserControl
         if (error is null)
         {
             _recordPanel.Visibility = Visibility.Collapsed;
-            _voiceIdSubtitle.Text = "Your voice is enrolled. Select VoiceID above to pick up only your voice.";
+            _voiceIdSubtitle.Text = Resource.VoiceId_Enrolled;
         }
         else
         {

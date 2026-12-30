@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PluginTitle" xml:space="preserve">
+    <value>Noise Suppression</value>
+  </data>
+  <data name="Page_NotStarted" xml:space="preserve">
+    <value>The noise suppression plugin did not start. See the Legion Toolkit log for details.</value>
+  </data>
+  <data name="Mode_Standard_Title" xml:space="preserve">
+    <value>Standard Mode</value>
+  </data>
+  <data name="Mode_Standard_Description" xml:space="preserve">
+    <value>360° voice pickup with noise suppression, for meetings with several people. Default.</value>
+  </data>
+  <data name="Mode_VoiceFocus_Title" xml:space="preserve">
+    <value>Voice Focus</value>
+  </data>
+  <data name="Mode_VoiceFocus_Description" xml:space="preserve">
+    <value>Picks up only voices in front of the laptop and suppresses noise and voices outside that angle.</value>
+  </data>
+  <data name="Mode_Spatial_Title" xml:space="preserve">
+    <value>Spatial Mode</value>
+  </data>
+  <data name="Mode_Spatial_Description" xml:space="preserve">
+    <value>360° pickup of every speaker with spatial detail. Recommended for content creation.</value>
+  </data>
+  <data name="Mode_VoiceId_Title" xml:space="preserve">
+    <value>VoiceID</value>
+  </data>
+  <data name="Mode_VoiceId_Description" xml:space="preserve">
+    <value>Picks up only your enrolled voice and suppresses noise and other voices.</value>
+  </data>
+  <data name="Mode_FarField_Title" xml:space="preserve">
+    <value>Far-Field Mode</value>
+  </data>
+  <data name="Mode_FarField_Description" xml:space="preserve">
+    <value>Picks up voices up to 4 m away without volume drop.</value>
+  </data>
+  <data name="Mode_Off_Title" xml:space="preserve">
+    <value>Off Mode</value>
+  </data>
+  <data name="Mode_Off_Description" xml:space="preserve">
+    <value>No voice effects. Captures the original 360° sound.</value>
+  </data>
+  <data name="Mode_VoiceId_NoteEnrolled" xml:space="preserve">
+    <value>Using your recorded voice.</value>
+  </data>
+  <data name="Mode_VoiceId_NoteNotEnrolled" xml:space="preserve">
+    <value>Record your voice first.</value>
+  </data>
+  <data name="Mic_Title" xml:space="preserve">
+    <value>Microphone noise suppression</value>
+  </data>
+  <data name="Mic_DefaultSubtitle" xml:space="preserve">
+    <value>Sets the microphone pickup range and reduces background noise.</value>
+  </data>
+  <data name="Mic_UnknownMode" xml:space="preserve">
+    <value>The microphone is in a mode this plugin doesn't know.</value>
+  </data>
+  <data name="Mic_SwitchFailed" xml:space="preserve">
+    <value>Could not switch to {0}. The AISpeech service did not accept the change.</value>
+  </data>
+  <data name="VoiceId_Title" xml:space="preserve">
+    <value>Voice ID</value>
+  </data>
+  <data name="VoiceId_Enrolled" xml:space="preserve">
+    <value>Your voice is enrolled. Select VoiceID above to pick up only your voice.</value>
+  </data>
+  <data name="VoiceId_NotEnrolled" xml:space="preserve">
+    <value>Record your voice to use VoiceID mode, which picks up only enrolled voices.</value>
+  </data>
+  <data name="VoiceId_Record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="VoiceId_ReRecord" xml:space="preserve">
+    <value>Re-record</value>
+  </data>
+  <data name="VoiceId_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="VoiceId_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="VoiceId_RemoveFailed" xml:space="preserve">
+    <value>Could not remove the voice profile.</value>
+  </data>
+  <data name="VoiceId_ReadAloud" xml:space="preserve">
+    <value>Read this aloud in a normal voice until recording stops ({0} seconds):</value>
+  </data>
+  <data name="VoiceId_Prompt" xml:space="preserve">
+    <value>Sets microphone listening range and intelligently reduces input noise. Only supports built-in device microphone or array.</value>
+  </data>
+  <data name="VoiceId_Privacy" xml:space="preserve">
+    <value>The recording is processed by the AISpeech service on this PC and is not uploaded. The temporary recording file is deleted afterwards.</value>
+  </data>
+  <data name="VoiceId_Recording" xml:space="preserve">
+    <value>Recording…</value>
+  </data>
+  <data name="VoiceId_Creating" xml:space="preserve">
+    <value>Creating your voice profile…</value>
+  </data>
+  <data name="Speaker_Title" xml:space="preserve">
+    <value>Speaker noise cancelling</value>
+  </data>
+  <data name="Speaker_Subtitle" xml:space="preserve">
+    <value>Speakers play only voices and filter other sounds. For meetings with heavy background noise, not for music or videos.</value>
+  </data>
+  <data name="Reapply_Title" xml:space="preserve">
+    <value>Restore mode on startup</value>
+  </data>
+  <data name="Reapply_Subtitle" xml:space="preserve">
+    <value>When Legion Toolkit starts, set the microphone back to the mode chosen here if something else changed it.</value>
+  </data>
+  <data name="Engine_Title" xml:space="preserve">
+    <value>Engine</value>
+  </data>
+  <data name="Engine_Info" xml:space="preserve">
+    <value>AISpeech AI noise suppression, processed on the CPU by the audio driver.
+Microphone: {0}
+Control library: {1}</value>
+  </data>
+  <data name="Engine_NotLoaded" xml:space="preserve">
+    <value>not loaded</value>
+  </data>
+  <data name="Engine_DefaultMicrophone" xml:space="preserve">
+    <value>Default microphone</value>
+  </data>
+  <data name="Error_NoMode" xml:space="preserve">
+    <value>The AISpeech service did not report a microphone mode. Make sure the built-in microphone is enabled.</value>
+  </data>
+  <data name="Error_NotAvailable" xml:space="preserve">
+    <value>AISpeech is not available.</value>
+  </data>
+  <data name="Error_CallFailed" xml:space="preserve">
+    <value>AISpeech call failed: {0}</value>
+  </data>
+  <data name="Error_NoService" xml:space="preserve">
+    <value>The AISpeech audio driver and service are not installed. This laptop has no AISpeech noise suppression.</value>
+  </data>
+  <data name="Error_NoSdk" xml:space="preserve">
+    <value>AispeechSDK.dll was not found. Install Lenovo Vantage once (it ships the control library), then restart Legion Toolkit.</value>
+  </data>
+  <data name="Error_InitFailed" xml:space="preserve">
+    <value>Could not connect to the AISpeech service. Check that "AISpeech Control Service" is running.</value>
+  </data>
+  <data name="Error_LoadFailed" xml:space="preserve">
+    <value>Could not load AispeechSDK.dll: {0}</value>
+  </data>
+  <data name="Error_RecordCancelled" xml:space="preserve">
+    <value>Recording cancelled.</value>
+  </data>
+  <data name="Error_RecordFailed" xml:space="preserve">
+    <value>Could not record from the microphone: {0}</value>
+  </data>
+  <data name="Error_VoiceRejected" xml:space="preserve">
+    <value>The AISpeech service rejected the voice sample (code {0}).</value>
+  </data>
+  <data name="Error_VoiceNotConfirmed" xml:space="preserve">
+    <value>The AISpeech service did not confirm the voice profile. Try again in a quiet room, or record in Lenovo Vantage.</value>
+  </data>
+</root>

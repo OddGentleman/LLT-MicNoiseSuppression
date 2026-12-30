@@ -29,6 +29,47 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="Resources\Resource.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resource.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\Resource.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resource.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Resource.*.resx" />
+  </ItemGroup>
+
+  <!-- Embed satellite resource DLLs so no separate language files are needed.
+       To add a language: add Resources\Resource.<culture>.resx and the culture to SatelliteResourceLanguages. -->
+  <ItemGroup>
+    <_SatelliteCulture Include="$(SatelliteResourceLanguages)" Exclude="en" />
+    <EmbeddedResource Include="Resources\Satellites\*.$(AssemblyName).resources.dll">
+      <LogicalName>$(RootNamespace).satellites.%(Filename)%(Extension)</LogicalName>
+      <Visible>false</Visible>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <Target Name="StageSatelliteDlls" AfterTargets="AfterBuild">
+    <Copy SourceFiles="@(_SatelliteCulture->'$(OutputPath)%(Identity)\$(AssemblyName).resources.dll')"
+          DestinationFiles="@(_SatelliteCulture->'$(MSBuildProjectDirectory)\Resources\Satellites\%(Identity).$(AssemblyName).resources.dll')"
+          SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="_CopiedSatelliteDlls" />
+    </Copy>
+  </Target>
+
+  <Target Name="RebuildWithSatellites" AfterTargets="StageSatelliteDlls"
+          Condition="'$(SatelliteEmbeddingComplete)' != 'true' And '@(_CopiedSatelliteDlls)' != ''">
+    <MSBuild Projects="$(MSBuildProjectFullPath)"
+             Properties="SatelliteEmbeddingComplete=true"
+             Targets="Build" />
+  </Target>
+
   <Target Name="PatchAssemblyVersion" AfterTargets="AfterBuild">
     <Exec Command="dotnet run --project &quot;..\AssemblyVersionPatcher\AssemblyVersionPatcher.csproj&quot; -c $(Configuration) -p:UseAppHost=false -- &quot;$(TargetPath)&quot; LenovoLegionToolkit.Lib" />
   </Target>

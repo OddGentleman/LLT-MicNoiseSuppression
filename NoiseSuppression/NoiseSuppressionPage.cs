@@ -1,15 +1,21 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Markup;
+using LenovoLegionToolkit.Plugin.NoiseSuppression.Resources;
 using Wpf.Ui.Controls;
 
 namespace LenovoLegionToolkit.Plugin.NoiseSuppression;
 
-/// <summary>The plugin's navigation page. Works on any LLT build, with or without dashboard sections.</summary>
+/// <summary>The plugin's page in LLT's navigation menu.</summary>
 public sealed class NoiseSuppressionPage : UiPage
 {
     public NoiseSuppressionPage()
     {
-        Title = NoiseSuppressionProvider.DisplayName;
+        NoiseSuppressionProvider.SyncCulture();
+        if (Resource.Culture is { } culture)
+            Language = XmlLanguage.GetLanguage(culture.IetfLanguageTag);
+
+        Title = Resource.PluginTitle;
         Scrollable = true;
 
         var root = new StackPanel { Margin = new Thickness(0, 0, 16, 12) };
@@ -22,7 +28,7 @@ public sealed class NoiseSuppressionPage : UiPage
         {
             root.Children.Add(new System.Windows.Controls.TextBlock
             {
-                Text = "The noise suppression plugin did not start. See the Legion Toolkit log for details.",
+                Text = Resource.Page_NotStarted,
                 TextWrapping = TextWrapping.Wrap
             });
         }

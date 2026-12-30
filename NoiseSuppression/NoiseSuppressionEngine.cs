@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using LenovoLegionToolkit.Lib.Station.Core;
 using LenovoLegionToolkit.Lib.Station.Logging;
+using LenovoLegionToolkit.Plugin.NoiseSuppression.Resources;
 using Microsoft.Win32;
 
 namespace LenovoLegionToolkit.Plugin.NoiseSuppression;
@@ -72,14 +73,14 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
         _storagePath = storagePath;
     }
 
-    public static IReadOnlyDictionary<MicMode, (string Title, string Description)> ModeText { get; } = new Dictionary<MicMode, (string, string)>
+    public static (string Title, string Description) GetModeText(MicMode mode) => mode switch
     {
-        [MicMode.Standard] = ("Standard Mode", "360° voice pickup with noise suppression, for meetings with several people. Default."),
-        [MicMode.VoiceFocus] = ("Voice Focus", "Picks up only voices in front of the laptop and suppresses noise and voices outside that angle."),
-        [MicMode.Spatial] = ("Spatial Mode", "360° pickup of every speaker with spatial detail. Recommended for content creation."),
-        [MicMode.VoiceId] = ("VoiceID", "Picks up only your enrolled voice and suppresses noise and other voices."),
-        [MicMode.FarField] = ("Far-Field Mode", "Picks up voices up to 4 m away without volume drop."),
-        [MicMode.Off] = ("Off Mode", "No voice effects. Captures the original 360° sound."),
+        MicMode.Standard => (Resource.Mode_Standard_Title, Resource.Mode_Standard_Description),
+        MicMode.VoiceFocus => (Resource.Mode_VoiceFocus_Title, Resource.Mode_VoiceFocus_Description),
+        MicMode.Spatial => (Resource.Mode_Spatial_Title, Resource.Mode_Spatial_Description),
+        MicMode.VoiceId => (Resource.Mode_VoiceId_Title, Resource.Mode_VoiceId_Description),
+        MicMode.FarField => (Resource.Mode_FarField_Title, Resource.Mode_FarField_Description),
+        _ => (Resource.Mode_Off_Title, Resource.Mode_Off_Description),
     };
 
     /// <summary>Applies the saved mode, or the default (Standard) on first run.</summary>
@@ -145,7 +146,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
         }
 
         if (mode < 0)
-            return NoiseSuppressionState.Unavailable("The AISpeech service did not report a microphone mode. Make sure the built-in microphone is enabled.");
+            return NoiseSuppressionState.Unavailable(Resource.Error_NoMode);
 
         var spatial = sdk.QuerySpacialSupport(ep) == 1;
         var voiceId = sdk.QueryVoiceIdStatus(ep);
@@ -164,7 +165,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
 
         if (voiceIdSupported || mode == (int)MicMode.VoiceId)
             modes.Add(Option(MicMode.VoiceId, voiceIdEnrolled || mode == (int)MicMode.VoiceId,
-                voiceIdEnrolled ? "Using your recorded voice." : "Record your voice first."));
+                voiceIdEnrolled ? Resource.Mode_VoiceId_NoteEnrolled : Resource.Mode_VoiceId_NoteNotEnrolled));
 
         // Far-Field is offered by Vantage only on some models; show it if the service already reports it.
         if (mode == (int)MicMode.FarField)
@@ -182,7 +183,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
             IsVoiceIdSupported = voiceIdSupported,
             IsVoiceIdEnrolled = voiceIdEnrolled,
             CanEnrollVoiceId = voiceIdSupported && sdk.HasVoiceIdEnrollment,
-            MicrophoneName = primary?.Name ?? "Default microphone",
+            MicrophoneName = primary?.Name ?? Resource.Engine_DefaultMicrophone,
             SdkPath = sdk.LoadedFrom
         };
     }, NoiseSuppressionState.Unavailable);
@@ -259,12 +260,12 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
         }
         catch (OperationCanceledException)
         {
-            return "Recording cancelled.";
+            return Resource.Error_RecordCancelled;
         }
         catch (Exception ex)
         {
             _log.Error("[NoiseSuppression] Voice recording failed", ex);
-            return $"Could not record from the microphone: {ex.Message}";
+            return string.Format(Resource.Error_RecordFailed, ex.Message);
         }
 
         var error = await RunAsync(sdk =>
@@ -281,8 +282,8 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
             }
 
             return result < 0
-                ? $"The AISpeech service rejected the voice sample (code {result})."
-                : "The AISpeech service did not confirm the voice profile. Try again in a quiet room, or record in Lenovo Vantage.";
+                ? string.Format(Resource.Error_VoiceRejected, result)
+                : Resource.Error_VoiceNotConfirmed;
         }, reason => reason).ConfigureAwait(false);
 
         try { File.Delete(wavPath); } catch { /* keep going */ }
@@ -293,7 +294,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
 
     private static MicModeOption Option(MicMode mode, bool selectable, string? note = null)
     {
-        var (title, desc) = ModeText[mode];
+        var (title, desc) = GetModeText(mode);
         return new MicModeOption(mode, title, desc, selectable, note);
     }
 
@@ -318,7 +319,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
             {
                 var sdk = EnsureSdk();
                 if (sdk is null)
-                    return unavailable(_loadError ?? "AISpeech is not available.");
+                    return unavailable(_loadError ?? Resource.Error_NotAvailable);
 
                 try
                 {
@@ -327,7 +328,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
                 catch (Exception ex)
                 {
                     _log.Error("[NoiseSuppression] SDK call failed", ex);
-                    return unavailable($"AISpeech call failed: {ex.Message}");
+                    return unavailable(string.Format(Resource.Error_CallFailed, ex.Message));
                 }
             }).ConfigureAwait(false);
         }
@@ -344,14 +345,14 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
 
         if (!IsServiceInstalled())
         {
-            _loadError = "The AISpeech audio driver and service are not installed. This laptop has no AISpeech noise suppression.";
+            _loadError = Resource.Error_NoService;
             return null;
         }
 
         var path = AispeechSdk.Locate(Path.Combine(_storagePath, "sdk"));
         if (path is null)
         {
-            _loadError = "AispeechSDK.dll was not found. Install Lenovo Vantage once (it ships the control library), then restart Legion Toolkit.";
+            _loadError = Resource.Error_NoSdk;
             return null;
         }
 
@@ -360,7 +361,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
             var sdk = AispeechSdk.Load(path);
             if (!sdk.Init())
             {
-                _loadError = "Could not connect to the AISpeech service. Check that \"AISpeech Control Service\" is running.";
+                _loadError = Resource.Error_InitFailed;
                 return null;
             }
 
@@ -370,7 +371,7 @@ public sealed class NoiseSuppressionEngine : IAsyncDisposable
         }
         catch (Exception ex)
         {
-            _loadError = $"Could not load AispeechSDK.dll: {ex.Message}";
+            _loadError = string.Format(Resource.Error_LoadFailed, ex.Message);
             _log.Error("[NoiseSuppression] SDK load failed", ex);
             return null;
         }
