@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows10.0.26100</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>LenovoLegionToolkit.Plugin.NoiseSuppression</RootNamespace>
+    <AssemblyName>NoiseSuppression</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>1.0.0</Version>
+    <Product>Noise Suppression plugin for Lenovo Legion Toolkit</Product>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <LLT_SOURCE Condition="'$(LLT_SOURCE)' == ''">..\..</LLT_SOURCE>
+    <NoWarn>CA1416;CA2255</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(LLT_SOURCE)\LenovoLegionToolkit.Lib\LenovoLegionToolkit.Lib.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+
+    <PackageReference Include="WPF-UI" Version="2.1.0">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <Target Name="PatchAssemblyVersion" AfterTargets="AfterBuild">
+    <Exec Command="dotnet run --project &quot;..\AssemblyVersionPatcher\AssemblyVersionPatcher.csproj&quot; -c $(Configuration) -p:UseAppHost=false -- &quot;$(TargetPath)&quot; LenovoLegionToolkit.Lib" />
+  </Target>
+
+</Project>
