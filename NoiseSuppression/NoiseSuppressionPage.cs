@@ -18,7 +18,7 @@ public sealed class NoiseSuppressionPage : UiPage
         Title = Resource.PluginTitle;
         Scrollable = true;
 
-        var root = new StackPanel { Margin = new Thickness(0, 0, 16, 12) };
+        var root = new StackPanel { Margin = new Thickness(16) }; // same page padding as CustomFanCurve
 
         if (NoiseSuppressionProvider.Engine is { } engine)
         {
